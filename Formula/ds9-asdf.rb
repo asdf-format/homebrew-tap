@@ -8,6 +8,7 @@ class Ds9Asdf < Formula
   head "https://github.com/embray/SAOImageDS9.git", branch: "libasdf-support"
 
   depends_on "pkgconf" => :build
+  depends_on "zip" => :build
   depends_on "libasdf"
   depends_on "libxml2"
   depends_on "libxslt"
