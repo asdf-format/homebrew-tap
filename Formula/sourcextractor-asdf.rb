@@ -75,7 +75,7 @@ class SourcextractorAsdf < Formula
   patch :DATA
 
   def install
-    site_packages = Language::Python.site_packages(python3)
+    site_packages = libexec/Language::Python.site_packages(python3)
     ENV.prepend_path "CMAKE_PREFIX_PATH", libexec
     ENV["LEVMAR_ROOT_DIR"] = libexec
     # Alexandria and SourceXtractor++ use `boost::core::demangle` without
@@ -121,7 +121,7 @@ class SourcextractorAsdf < Formula
     end
 
     (bin/"sourcextractor++").write_env_script libexec/"bin/sourcextractor++",
-                                               PYTHONPATH: "#{libexec/site_packages}${PYTHONPATH:+:$PYTHONPATH}"
+                                               PYTHONPATH: "#{site_packages}${PYTHONPATH:+:$PYTHONPATH}"
     # Only needed to build against Elements, and they reference Homebrew's shims.
     rm_r [libexec/"include", libexec/"lib/cmake"]
   end
