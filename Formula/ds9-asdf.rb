@@ -38,8 +38,7 @@ class Ds9Asdf < Formula
     man1.install Dir["man/man1/*"]
     if OS.mac?
       prefix.install "bin/SAOImageDS9.app"
-      bin.write_exec_script prefix/"SAOImageDS9.app/Contents/MacOS/SAOImageDS9"
-      mv bin/"SAOImageDS9", bin/"ds9"
+      bin.write_exec_script prefix/"SAOImageDS9.app/Contents/MacOS/ds9"
     else
       bin.install "bin/ds9"
     end
