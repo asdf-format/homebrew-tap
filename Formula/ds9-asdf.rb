@@ -42,6 +42,11 @@ class Ds9Asdf < Formula
       s.gsub! "--with-openssl-libdir=$(prefix)/openssl", ""
     end
     inreplace %w[ds9/unix/Makefile.in ds9/macos/Makefile.in], %r{-L ?\$\(prefix\)/openssl}, "-L#{openssl.opt_lib}"
+    # Bundle only tkcon's script rather than its whole configured source
+    # directory, etc.  This is fixed upstream already in
+    # https://github.com/SAOImageDS9/SAOImageDS9/pull/521
+    inreplace "ds9/make.include", "$(LIBDIR)/tkcon\t: $(prefix)/tkcon\n",
+                                  "$(LIBDIR)/tkcon\t: $(prefix)/tkcon/tkcon.tcl\n\tmkdir -p \"$@\"\n"
     system OS.mac? ? "macos/configure" : "unix/configure"
     system "make"
 
