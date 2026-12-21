@@ -71,11 +71,15 @@ class Ds9Asdf < Formula
   end
 
   test do
-    if OS.linux?
-      xvfb = spawn Formula["xorg-server"].bin/"Xvfb", ":1"
-      ENV["DISPLAY"] = ":1"
-      sleep 2
-    end
+    # DS9 has no true headless mode (it always requires a display server, alas)
+    # but brew's test sandbox denies requesting a display on macOS, so we can't
+    # do the test here.  See instead .github/workflows/tests.yml
+    assert_path_exists prefix/"SAOImageDS9.app/Contents/MacOS/ds9" if OS.mac?
+    return if OS.mac?
+
+    xvfb = spawn Formula["xorg-server"].bin/"Xvfb", ":1"
+    ENV["DISPLAY"] = ":1"
+    sleep 2
 
     # A 64x32 float32 ramp, written as ASDF by hand as in `sourcextractor-asdf`.
     pixels = Array.new(64 * 32, &:to_f)

@@ -43,6 +43,43 @@ jobs:
       - run: brew test-bot --only-formulae
         if: github.event_name == 'pull_request'
 
+      # The `brew test` sandbox denies GUI access on macOS, so try DS9 outside it.
+      # The `brew test-bot` should have already installed the ds9 bottle into the
+      # local cellar so we need only to try to run it.  This writes a little ASDF
+      # file and tries to read and convert it to FITS just as the Formula
+      # self-test does
+      - name: Launch DS9 outside the test sandbox
+        if: runner.os == 'macOS' && hashFiles('ds9-asdf--*.bottle*.tar.gz') != ''
+        timeout-minutes: 5
+        run: |
+          cd "$RUNNER_TEMP"
+          ruby <<'RUBY'
+          data = Array.new(64 * 32, &:to_f).pack("e*")
+          block_header = [0xd3, "BLK", 48, 0, 0, *([data.bytesize] * 3)].pack("Ca3nNNQ>3x16")
+          File.binwrite("image.asdf", <<~YAML.b + block_header + data)
+            #ASDF 1.0.0
+            #ASDF_STANDARD 1.6.0
+            %YAML 1.1
+            %TAG ! tag:stsci.edu:asdf/
+            --- !core/asdf-1.1.0
+            data: !core/ndarray-1.1.0 {source: 0, datatype: float32, byteorder: little, shape: [32, 64]}
+            ...
+          YAML
+          RUBY
+          # Tk discards output if stdin is `/dev/null`, so give it a pipe.
+          status=0
+          echo | "$(brew --prefix ds9-asdf)/bin/ds9" \
+            -asdf image.asdf -save fits image.fits -exit || status=$?
+          echo "DS9 exit status: $status"
+          if [ "$status" -ne 0 ]; then
+            sleep 10 # crash reports are written asynchronously
+            find ~/Library/Logs/DiagnosticReports -name 'ds9*' -exec head -c 20000 {} \;
+            exit "$status"
+          fi
+          ruby -e 'pixels = Array.new(64 * 32, &:to_f).pack("g*")
+                   abort "wrong pixels" if File.binread("image.fits")[2880, pixels.bytesize] != pixels
+                   puts "DS9 converted ASDF to FITS correctly"'
+
       - name: Upload bottles as artifact
         if: always() && github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4
