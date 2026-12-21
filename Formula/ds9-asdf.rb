@@ -10,8 +10,10 @@ class Ds9Asdf < Formula
   depends_on "pkgconf" => :build
   depends_on "zip" => :build
   depends_on "libasdf"
+  depends_on "libfyaml"
   depends_on "libxml2"
   depends_on "libxslt"
+  depends_on "openssl@3"
 
   on_linux do
     depends_on "xorg-server" => :test
@@ -23,7 +25,7 @@ class Ds9Asdf < Formula
   end
 
   def install
-    # Everything else ds9 needs, Tcl/Tk included, is vendored and built
+    # Most of what else ds9 needs, Tcl/Tk included, is vendored and built
     # statically by its own Makefiles, which run `make -j` themselves.
     ENV.deparallelize
     # AST generates `ast.h` by preprocessing with `-I/tmp/makeh-*`, which the
@@ -31,6 +33,15 @@ class Ds9Asdf < Formula
     # This is already fixed upstream in recent AST:
     # https://github.com/Starlink/ast/pull/90
     inreplace "ast/makeh", '"/tmp/makeh-', '"makeh-'
+    # Use Homebrew's OpenSSL, needed only by tcltls, rather than spending half
+    # the build compiling the vendored copy.
+    openssl = Formula["openssl@3"]
+    inreplace %w[unix/Makefile.in macos/Makefile.in], /^\topenssl \\\n/, ""
+    inreplace "make.include" do |s|
+      s.gsub! "--with-openssl-dir=$(prefix)/openssl --enable-static-ssl", "--with-openssl-dir=#{openssl.opt_prefix}"
+      s.gsub! "--with-openssl-libdir=$(prefix)/openssl", ""
+    end
+    inreplace %w[ds9/unix/Makefile.in ds9/macos/Makefile.in], %r{-L ?\$\(prefix\)/openssl}, "-L#{openssl.opt_lib}"
     system OS.mac? ? "macos/configure" : "unix/configure"
     system "make"
 
