@@ -9,6 +9,7 @@ Homebrew formulae for the [ASDF](https://www.asdf-format.org/) project.
 | [`libasdf`](Formula/libasdf.rb) | C implementation of the ASDF file format ([docs](https://libasdf.readthedocs.io/), [source](https://github.com/asdf-format/libasdf)) |
 | [`libasdf-gwcs`](Formula/libasdf-gwcs.rb) | GWCS plugin for libasdf ([docs](https://libasdf-gwcs.readthedocs.io/), [source](https://github.com/asdf-format/libasdf-gwcs)) |
 | [`sourcextractor-asdf`](Formula/sourcextractor-asdf.rb) | [SourceXtractor++](https://github.com/astrorama/SourceXtractorPlusPlus) with ASDF support (preview; [source](https://github.com/embray/SourceXtractorPlusPlus/tree/asdf)) |
+| [`ds9-asdf`](Formula/ds9-asdf.rb) | [SAOImageDS9](https://github.com/SAOImageDS9/SAOImageDS9) experimental fork with ASDF support ([source](https://github.com/embray/SAOImageDS9/tree/libasdf-support)) |
 
 ## Installation
 
