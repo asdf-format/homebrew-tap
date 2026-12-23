@@ -99,15 +99,38 @@ gh pr checks <number> --watch
 
 ### Landing a pull request (and publishing bottles)
 
-Add the **`pr-pull`** label to the PR. `.github/workflows/publish.yml` then runs
-`brew pr-pull` and pushes the result. That is the whole flow.
+Once the PR is reviewed and its checks have passed, run the **brew pr-pull**
+workflow (`.github/workflows/publish.yml`) by hand:
+
+1. open the repository's **Actions** tab and choose **brew pr-pull**
+2. select **Run workflow**, leaving the branch set to `main`
+3. enter the PR number and the full SHA of the commit you reviewed
+4. select **Run workflow** again to start it
+
+Or, equivalently, from the command line:
+
+```sh
+gh workflow run publish.yml --repo asdf-format/homebrew-tap \
+  -f pull_request=<number> -f head_sha=<reviewed-commit-sha>
+```
+
+The workflow runs `brew pr-pull` and pushes the result to `main`. The SHA is
+optional but recommended: if anything has been pushed to the PR since you
+reviewed it, publishing fails rather than releasing bottles for a different
+commit. To look up the PR's current head commit:
+
+```sh
+gh pr view <number> --repo asdf-format/homebrew-tap --json headRefOid --jq .headRefOid
+```
+
+The workflow does not delete the PR's branch, so do that yourself afterwards.
 
 To do it by hand instead -- which is also the recovery path when the workflow
 misbehaves:
 
 ```sh
 cd "$(brew --repository asdf-format/tap)"
-brew pr-pull --tap=asdf-format/tap <number>
+brew pr-pull --tap=asdf-format/tap --head-sha=<reviewed-commit-sha> <number>
 git push origin main
 ```
 
@@ -125,8 +148,8 @@ third-party taps; no extra credentials or configuration are required.
 - `.github/workflows/tests.yml` -- runs `brew test-bot` on every PR: syntax,
   audit, build, `brew test`, and bottle creation. Bottles are uploaded as
   `bottles_<os>` artifacts.
-- `.github/workflows/publish.yml` -- runs `brew pr-pull` when the `pr-pull`
-  label is added.
+- `.github/workflows/publish.yml` -- publishes a PR's bottles with
+  `brew pr-pull` when run manually.
 
 Beware a sharp edge in `brew test-bot`: if any dependency lacks a bottle for
 the runner's platform, it **skips** the formula and still reports success. Watch
