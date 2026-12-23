@@ -7,6 +7,12 @@ class Ds9Asdf < Formula
   license "GPL-3.0-or-later"
   head "https://github.com/embray/SAOImageDS9.git", branch: "libasdf-support"
 
+  bottle do
+    root_url "https://github.com/asdf-format/homebrew-tap/releases/download/ds9-asdf-8.8-asdf.1"
+    sha256 cellar: :any, arm64_tahoe:  "a44a884e79816e02a5c8fe4b3b898a8d3d1eccd2da55cb5593784590242e46a3"
+    sha256 cellar: :any, x86_64_linux: "c37e6b927a21bca85da3372414d45b694ebe79568ffd75d37a12657161268eab"
+  end
+
   depends_on "pkgconf" => :build
   depends_on "zip" => :build
   depends_on "libasdf"
